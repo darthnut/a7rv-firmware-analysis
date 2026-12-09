@@ -19,23 +19,39 @@ the extracted firmware can reach.
 *wrapped* per-record DEK; the KEK that wraps it lives inside the out-of-image key service (QID
 `0x25906be`) and never crosses the queue. The decisive unknown is whether that KEK is per-device
 (serial/SPACC-derived), model-wide, or hardware-rooted (HSM/OTP).
-**Boundary:** the provider process is in no extracted image. String-level machinery one layer over
-(`libInfraCryptCore.so`: `ics_getSerialNumber`, `act_get_key_source`, `SerialPublicKey`, `FixKey`,
-`backup == abRedKey`) hints at a per-device source; `kmod/elpspacc.ko`'s SPACC HSM mailbox
-(`/dev/spaccusr`, `SPACC_REG_HSM_*`) hints at a hardware root. Neither is decided from these images.
-**Resolve by:** loading the provider into Ghidra and reading its op-2/op-3 handlers.
+**Boundary:** the provider process is in no extracted image — and is now proven absent from the
+whole tree (see item 2). String-level machinery one layer over (`libInfraCryptCore.so`:
+`ics_getSerialNumber`, `act_get_key_source`, `SerialPublicKey`, `FixKey`, `backup == abRedKey`)
+hints at a per-device source; `kmod/elpspacc.ko`'s SPACC HSM mailbox (`/dev/spaccusr`,
+`SPACC_REG_HSM_*`) hints at a hardware root. Neither is decided from these images.
+**New evidence (addendum pass):** the iCrypt/MUI pipeline decompiled from `libInfraCrypt.so`
+binds a per-device manifest (model + 4-byte serial + pubkey hash) sealed with key handle
+`0x20300006` — the same handle family the Backup client and `libmpr.so` use. Strong evidence the
+crypto spine is device-identity-rooted, but the MUI seal key is iCrypt-internal and
+`libInfraCryptCore.so` is WIBU-CME packed (entropy ≈ 8.0), so the KEK question stays open.
+**Resolve by:** a runtime dump of the unpacked `libInfraCryptCore.so` text, or locating the
+provider binary (item 2) and reading its op-2/op-3 handlers.
 → [key-wrapping-root](findings/crypto-keystore/key-wrapping-root.md) ·
-[key-service](findings/crypto-keystore/key-service.md)
+[key-service](findings/crypto-keystore/key-service.md) ·
+[icrypt-mui](findings/crypto-keystore/icrypt-mui.md)
 
-### 2. Which binary owns QID `0x25906be` (the key-service server identity)
+### 2. Which binary owns QID `0x25906be` (the key-service server identity) — provider proven ABSENT from the image
 The service is reached by SecVault *and* the Backup client, both pure clients. The provider is not in
 any loaded image, and its best on-disk candidate (`libsecvlt.so`) was **refuted** — libsecvlt is a
 second client, not the server.
-**Boundary:** the QID exists only as `movz`/`movt` immediates in code (zero raw-byte hits), so only a
-code-encoding search finds the server. Of the images that carry both QID halves and the
-server-registration API, **`appFw.so`** is the one on-disk candidate (HYPOTHESIS; not decompiled).
-**Resolve by:** locating the `osal_reg_sync_msg_queue_cb` call whose immediate materialises
-`0x25906be` in `appFw.so`, or reading the kernel subscriber for slot `0x06be` in `osal_uipc.ko`.
+**Update (addendum pass):** the provider is now proven **absent from the entire extracted tree**
+(1,135 files): the only raw `0x25906be` byte sequence anywhere is one occurrence inside the
+compressed payload of a UI resource container (`image_00_23_IPSX.uxc`) — a statistical coincidence,
+not a code reference. All twelve `movz`/`movk` materialisations in the tree are client uses
+(appFw, libAiDictionary, libBackupManager, libmpr, libsecvlt). The CP firmware (`cpapp-b.bin`,
+72,757 catalogued `movw`/`movt` immediates) is negative; `libInfraCryptCore.so` is refuted as the
+packed server (it never imports the registration API); `libObj.so` (125 reg/unreg call sites, all
+QIDs decoded) and `libInfraCrypt.so` itself (registers `0x82ee920`/`0x82eca11`) are negative.
+The prior hypotheses — appFw.so as provider, a kernel subscriber for slot `0x06be` — are both
+**refuted**. Remaining: runtime/factory provisioning, a binary not shipped in this firmware
+version, or a secure element / TEE outside the AP filesystem.
+**Resolve by:** only a device-side step remains (runtime queue-ownership dump, or a firmware
+version that ships the provider). See [framework-runs/mui-map.md](framework-runs/mui-map.md) §B.
 → [key-service](findings/crypto-keystore/key-service.md) · [secvault](findings/crypto-keystore/secvault.md)
 
 ### 3. SecVault slot payloads — the "C2PA" attribution is UNconfirmed
