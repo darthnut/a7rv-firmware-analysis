@@ -31,6 +31,7 @@ See [Investigation 4](../investigations/04-security-architecture.md) for the syn
 | SecVault slot contents | light (table byte-verified; payloads HYPOTHESIS) | [crypto-keystore/secvault-slots.md](crypto-keystore/secvault-slots.md) |
 | Key service (QID `0x25906be`) | light (protocol decompiled; provider out of image) | [crypto-keystore/key-service.md](crypto-keystore/key-service.md) |
 | Key-wrapping root (the KEK) | light (boundary pinned) | [crypto-keystore/key-wrapping-root.md](crypto-keystore/key-wrapping-root.md) |
+| iCrypt / MUI identity pipeline | light (decompiled; CME boundary) | [crypto-keystore/icrypt-mui.md](crypto-keystore/icrypt-mui.md) |
 | `crypter.elf` crypt-file tool | light (import boundary proven) | [crypto-keystore/crypter-elf.md](crypto-keystore/crypter-elf.md) |
 
 ## service-mode/ — the factory / maintenance channel

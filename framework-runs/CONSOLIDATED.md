@@ -160,8 +160,10 @@ These terminate in images or hardware not in hand, and are recorded rather than 
 
 - **The master KEK** — held by the out-of-image key service / hardware (§1). The single most
   important unresolved secret; everything at rest depends on it.
-- **The key-service server** — which binary owns QID `0x25906be` is unconfirmed (candidate
-  `libsecvlt.so`); HYPOTHESIS.
+- **The key-service server** — which binary owns QID `0x25906be`: **refuted as in-image** by the
+  addendum pass (full-tree sweep; all materialisations are client uses; CP firmware, libObj and
+  libInfraCrypt itself negative). Remaining: runtime provisioning, an unshipped binary, or a secure
+  element / TEE. See [mui-map.md](mui-map.md) §B.
 - **Backup payload inventory** — what each `(subsystem, item)` holds (e.g. subsystem `0x02f9`); the
   owners are backup-daemon-side.
 - **SecVault slot payloads** — a prior run attributed three slots to C2PA content credentials, but

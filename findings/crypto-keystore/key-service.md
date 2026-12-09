@@ -30,9 +30,15 @@ only). Provider identity and the KEK's binding are inference beyond the client.
 
 **Boundary / open.** The provider is **not in any loaded image**: a literal `0x25906be` search hits only
 clients, and a raw-byte dword sweep finds **zero** files (the QID exists only as `movz`/`movt`
-immediates). The strongest on-disk candidate is `appFw.so` (the only image carrying both QID halves and
-the `osal_reg_sync_msg_queue_cb` server API) — **HYPOTHESIS**; `libsecvlt.so` was **refuted** as the
-provider. A future image can grep for the `movz #0x6be` + `movk #0x259,lsl 16` encoding pair. See
-[key-wrapping-root](key-wrapping-root.md) and [OPEN-QUESTIONS.md](../../OPEN-QUESTIONS.md) items 1–2.
+immediates). `libsecvlt.so` was **refuted** as the provider. **Update (addendum pass):** the
+`appFw.so` candidate is now **refuted** — a full-tree sweep (1,135 files) found the only raw
+`0x25906be` sequence inside a compressed UI-resource payload (coincidence), all twelve
+`movz`/`movk` materialisations are client uses, and the CP firmware, `libInfraCryptCore.so` (never
+imports the registration API), `libObj.so` (125 reg sites, all QIDs decoded) and `libInfraCrypt.so`
+itself are all negative. The provider is **absent from the entire image**; remaining hypotheses are
+runtime/factory provisioning, a binary not shipped in this version, or a secure element / TEE. See
+[key-wrapping-root](key-wrapping-root.md), [icrypt-mui](icrypt-mui.md) and
+[OPEN-QUESTIONS.md](../../OPEN-QUESTIONS.md) items 1–2.
 
-**Source.** [framework-runs/keyservice-map.md](../../framework-runs/keyservice-map.md)
+**Source.** [framework-runs/keyservice-map.md](../../framework-runs/keyservice-map.md) ·
+[framework-runs/mui-map.md](../../framework-runs/mui-map.md) §B
