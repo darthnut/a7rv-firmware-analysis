@@ -70,14 +70,19 @@ preceding `.dynsym` symbols and `.rodata` strings in `libmpr.so`.
 ## Tier 2 — persistence and the external surface
 
 ### 4. Backup payload inventory — what each `(subsystem, item)` actually holds
-The id *scheme* is solid (proven three ways). The *registry* — which id holds what — is largely
-HYPOTHESIS: only the SSH host key (`0x300/0x3000000`), the four SecVault ids, and a GPS clock flag
-(`0x2cf0014`) are CONFIRMED; the rest (`0xa1`, `0x7a`, `0x7b`, `0x102`, `0x0f9`, `0xfa` memory
-carve-out, `0x91`) are read from caller context only, and the `BKID_*` names are name-derived.
-**Boundary:** the payload owners are backup-daemon-side (`libbkdmn.so` / `bk.elf`); `Backup.bin` is
-not in the extraction. `Backup_read` has 167 xrefs in `libObj.so` alone — the read side is sampled,
+**Largely resolved by the record-format pass.** The id *scheme* is solid (proven three ways) and is
+now confirmed against the daemon's own `Data_SearchId`. The **daemon-side record format** (6-byte
+`[attr][0][size_ofst u32][flag]`, tri-mode offset, `0xffffffff` = absent) is read from
+`backup.ko` `Data_PrintID` and byte-verified against the factory store. The on-media store is
+**two independent `BK4` stores** (factory/secure + runtime/config), both checksum-verified. The Wi-Fi
+AP list `0x02d50002` is cross-confirmed as a 2,600 B fixed slot; the security-relevant factory slots
+(SecVault 0–3, SSH host key) are byte-verified **all-zero** (provisioned at first boot, not shipped).
+**Still open:** the `BKID_*` **name → sid table is not in any image** — most payload labels remain
+caller-context inference; store2 per-sid roles are inferred; sid `0x13e` doesn't cleanly map to the
+AP-list writer's ids. `Backup_read` has 167 xrefs in `libObj.so` alone — the read side is sampled,
 not exhausted.
-→ [backup-registry](findings/persistence/backup-registry.md)
+→ [backup-registry](findings/persistence/backup-registry.md) ·
+[backup-record-format](findings/persistence/backup-record-format.md)
 
 ### 5. PTP handler bodies and the Sony vendor opcode values
 The PC-Remote responder is a runtime `std::map<u16 OperationCode, MrpwOperationsBase*>` in

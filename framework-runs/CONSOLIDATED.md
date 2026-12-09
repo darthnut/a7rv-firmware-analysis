@@ -141,7 +141,10 @@ The persistence layer (`libBackupManager.so` → `libbkdmn.so`). A backup id is 
 message and send to **OSAL port `0x82cd08e0`** (the Backup domain, distinct from the key service).
 Encryption is **not local** — it is the same RPC-to-key-service seen in §1 (key-handle protocol,
 command 2 import / 3 crypt / 5 release). The SSH host key and SecVault records persist here. The
-**per-id payload inventory is unresolved** (the payload owners are daemon-side) — **HYPOTHESIS/OPEN**.
+**daemon-side record format and on-media store are now resolved** (`backupreg-map.md`): a 6-byte
+tri-mode record, two independent `BK4` stores (factory/secure + runtime/config), both checksum-
+verified, security slots all-zero at factory. The remaining open part is the **`BKID_*` name → sid
+table**, which is not in any image — payload labels beyond the cross-checked rows stay inferred.
 
 ---
 
@@ -164,8 +167,9 @@ These terminate in images or hardware not in hand, and are recorded rather than 
   addendum pass (full-tree sweep; all materialisations are client uses; CP firmware, libObj and
   libInfraCrypt itself negative). Remaining: runtime provisioning, an unshipped binary, or a secure
   element / TEE. See [mui-map.md](mui-map.md) §B.
-- **Backup payload inventory** — what each `(subsystem, item)` holds (e.g. subsystem `0x02f9`); the
-  owners are backup-daemon-side.
+- **Backup payload inventory** — largely resolved by the record-format pass (record encoding +
+  two-store layout byte-verified; security slots all-zero at factory). The residual gap is the
+  **`BKID_*` name → sid table**, not present in any image. See [backupreg-map.md](backupreg-map.md).
 - **SecVault slot payloads** — a prior run attributed three slots to C2PA content credentials, but
   that is **unconfirmed** (no C2PA strings in the library); treat as HYPOTHESIS.
 - **PTP handler bodies** — in `libInfraRemote.so`, not imported (§4).
@@ -200,6 +204,7 @@ These terminate in images or hardware not in hand, and are recorded rather than 
 | 19 | Backup registry | backupmap-map.md | light (scheme; payloads OPEN) |
 | 20 | Property emitter (0x78xxxx) | cmdprop-map.md | light (bounds proven) |
 | 21 | USB / PC-Remote (PTP) | usbptp-map.md | light (boundary recorded) |
+| 22 | Backup record format / on-media store | backupreg-map.md | light (daemon decompile + byte-verified) |
 
 One subsystem (libIMDB) was abandoned as low-value. Nothing here is committed or pushed — these are
 working documents for review before any public publication.

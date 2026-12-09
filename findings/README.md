@@ -70,7 +70,8 @@ Auth → verb dispatcher → SSH; plus the factory adjustment vocabulary and the
 | Subsystem | Verification | Page |
 |---|---|---|
 | Backup store model & cipher | light | [persistence/backup-store.md](persistence/backup-store.md) |
-| Backup id registry | light (scheme proven; payloads OPEN) | [persistence/backup-registry.md](persistence/backup-registry.md) |
+| Backup id registry | light (scheme + record format proven; most labels inferred) | [persistence/backup-registry.md](persistence/backup-registry.md) |
+| Backup record format & on-media store | light (daemon decompile + byte-verified) | [persistence/backup-record-format.md](persistence/backup-record-format.md) |
 
 ## behavior/ — measured behaviour, explained in the binary
 
